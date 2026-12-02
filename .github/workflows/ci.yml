@@ -41,29 +41,6 @@ jobs:
       - run: cargo test --doc --workspace
       - run: cargo nextest run --workspace
 
-  clippy:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Secure runner
-        uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          persist-credentials: false
-      - uses: tempoxyz/gh-actions/vendor/dtolnay/rust-toolchain@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
-        with:
-          toolchain: nightly
-          components: clippy
-      - uses: tempoxyz/gh-actions/vendor/Swatinem/rust-cache@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
-        with:
-          cache-on-failure: true
-      - run: cargo clippy --workspace --all-targets --all-features
-        env:
-          RUSTFLAGS: -Dwarnings
-
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -86,20 +63,16 @@ jobs:
         env:
           RUSTDOCFLAGS: "--cfg docsrs -D warnings"
 
-  fmt:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+  lint:
+    uses: tempoxyz/gh-actions/.github/workflows/rust-lint.yml@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
     permissions:
       contents: read
       id-token: write
-    steps:
-      - name: Secure runner
-        uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          persist-credentials: false
-      - uses: tempoxyz/gh-actions/vendor/dtolnay/rust-toolchain@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
-        with:
-          toolchain: nightly
-          components: rustfmt
-      - run: cargo fmt --all --check
+    with:
+      run-typos: false
+      run-deny: false
+      clippy-runner: ubuntu-latest
+      fmt-runner: ubuntu-latest
+      rust-toolchain: nightly
+      clippy-flags: --workspace --all-targets --all-features
+      fmt-flags: --all --check
